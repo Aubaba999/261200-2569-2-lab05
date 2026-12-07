@@ -1,5 +1,4 @@
-public class Support extends BaseSpellCaster implements Attacker {
-    private static final Stats BUFF = new Stats(0, 0, 6, 6, 0, 0);
+public class Support extends BaseCharacter implements Attacker, SpellCaster {
     private boolean buffed = false;
 
     public Support(String name) {
@@ -7,26 +6,24 @@ public class Support extends BaseSpellCaster implements Attacker {
     }
 
     public void attack(Character target) {
-        hit(target, getStats().getStrength() * 2);
+        hit(target, getStats().strength() * 2);
     }
 
-    @Override
     public void castSpell(String spell, Character target) {
-        if (spell.equals("Buff")) {
-            buffSelf();
-        } else {
-            super.castSpell(spell, target);
-        }
+        if (spell.equals("Buff")) buffSelf();
+        else cast(spell, target);
     }
 
     @Override
     public Stats getStats() {
-        return buffed ? super.getStats().plus(BUFF) : super.getStats();
+        Stats s = super.getStats();
+        return buffed ? s.plus(new Stats(0, 0, 6, 6, 0, 0)) : s;
     }
 
     private void buffSelf() {
-        if (buffed || !spendMp(6)) return;
+        if (buffed || mp < 6) return;
+        mp -= 6;
         buffed = true;
-        System.out.println(getName() + " buffs itself (+6 STR, +6 MAG, MP " + getMp() + ")");
+        System.out.println(getName() + " buffs itself (MP " + mp + ")");
     }
 }
